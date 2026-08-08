@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block title %}Calculators - Calcura{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Calculators</h1>
+    <p>
+        Select a studio to begin calculating and visualizing your linear algebra problems.
+    </p>
+</section>
+
+<section class="module-grid">
+    <a href="{{ url_for('matrix.matrix_home') }}" class="module-card">
+        <h2>Matrix Studio</h2>
+        <p>Matrix operations and properties.</p>
+    </a>
+    <a href="{{ url_for('equation.equation_home') }}" class="module-card">
+        <h2>Equation Studio</h2>
+        <p>Linear equation solving, Gaussian &amp; Gauss-Jordan elimination.</p>
+    </a>
+    <a href="{{ url_for('vector.vector_home') }}" class="module-card">
+        <h2>Vector Studio</h2>
+        <p>Vector operations, dot &amp; cross product.</p>
+    </a>
+    <a href="{{ url_for('transformation.transformation_home') }}" class="module-card">
+        <h2>Transformation Studio</h2>
+        <p>Linear transformations and change of basis.</p>
+    </a>
+    <a href="{{ url_for('determinant.determinant_home') }}" class="module-card">
+        <h2>Determinant Studio</h2>
+        <p>Determinants and Cramer's Rule.</p>
+    </a>
+    <a href="{{ url_for('eigen.eigen_home') }}" class="module-card">
+        <h2>Eigen Studio</h2>
+        <p>Eigenvalues, eigenvectors, and diagonalization.</p>
+    </a>
+</section>
+
+{% endblock %}

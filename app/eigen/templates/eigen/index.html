@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block title %}Eigen Studio - Calcura{% endblock %}
+
+{% block content %}
+
+<h1>Eigen Studio</h1>
+<p class="page-subtitle">Eigenvalues, eigenvectors, and diagonalization.</p>
+
+<div class="tabs">
+    <button class="tab-button {% if not success and not error %}active{% endif %}" data-tab="learn-panel">Learn</button>
+    <button class="tab-button {% if success or error %}active{% endif %}" data-tab="solution-panel">Solution</button>
+</div>
+
+<!-- LEARN -->
+<div id="learn-panel" class="tab-panel {% if not success and not error %}active{% endif %}">
+    <div class="learn-grid">
+        <div class="concept-card">
+            <span class="concept-badge">Core Concept</span>
+            <h3>Eigenvalues &amp; Eigenvectors</h3>
+            <p>
+                For a square matrix A, an eigenvector v is a special non-zero vector whose direction remains unchanged when A is applied.
+                It only stretches by a scalar factor &lambda; (the eigenvalue).
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="concept-badge">Formulas</span>
+            <h3>Key Equations</h3>
+            <div class="formula-box">
+                Av = &lambda;v<br>
+                det(A &minus; &lambda;I) = 0 (characteristic polynomial)<br>
+                A = PDP<sup>&minus;1</sup> (diagonalization)
+            </div>
+        </div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="example-box">
+        <p>
+            A =
+            <table class="matrix-table inline-table"><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>3</td></tr></table>
+            has eigenvalues <strong>&lambda; = 2</strong> and <strong>&lambda; = 3</strong>, with eigenvectors (1,0) and (0,1).
+        </p>
+    </div>
+
+    <div class="takeaway-box">
+        <strong>Applications:</strong> Eigenvectors power PCA in data science, Google PageRank, quantum state collapse, and mechanical structural vibration modes.
+    </div>
+</div>
+
+<!-- SOLUTION -->
+<div id="solution-panel" class="tab-panel {% if success or error %}active{% endif %}">
+    <form method="POST" action="{{ url_for('eigen.eigen_home') }}">
+        <div class="form-group">
+            <label for="matrix_a">Matrix A (must be square)</label>
+            <textarea name="matrix_a" id="matrix_a" rows="4" placeholder="2, 0&#10;0, 3">{{ matrix_a_text }}</textarea>
+            <p class="hint">One row per line, values separated by commas or spaces. Keep it small (2&times;2 or 3&times;3) for readable steps.</p>
+        </div>
+
+        <button type="submit" class="btn-primary">Solve</button>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="solution-output-section">
+        <h2 class="solution-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Solution &amp; Results
+        </h2>
+
+        <div class="result-card">
+            <h3>Eigen Decomposition</h3>
+            <p class="result-value">Characteristic polynomial: <strong>{{ result.characteristic_polynomial }} = 0</strong></p>
+            <h4 style="margin-top: 1rem; color: var(--primary-color);">Eigenvalues</h4>
+            <ul>
+                {% for e in result.eigenvalues %}
+                <li>&lambda; = <strong>{{ e.value }}</strong> (multiplicity {{ e.multiplicity }})</li>
+                {% endfor %}
+            </ul>
+            <h4 style="margin-top: 1rem; color: var(--primary-color);">Eigenvectors</h4>
+            <ul>
+                {% for v in result.eigenvectors %}
+                <li>For &lambda; = {{ v.value }}: <strong>{{ v.vectors | join(", ") }}</strong></li>
+                {% endfor %}
+            </ul>
+            <h4 style="margin-top: 1rem; color: var(--primary-color);">Diagonalizable?</h4>
+            <p><strong>{{ "Yes" if result.is_diagonalizable else "No" }}</strong></p>
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        {% if steps %}
+            {% for step in steps %}
+            <div class="step-card">
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.explanation }}</p>
+                {% if step.matrix %}
+                <table class="matrix-table">
+                    {% for row in step.matrix %}
+                    <tr>
+                        {% for val in row %}
+                        <td>{{ val }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+
+

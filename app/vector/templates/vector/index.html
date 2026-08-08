@@ -1,0 +1,135 @@
+{% extends "layout.html" %}
+
+{% block title %}Vector Studio - Calcura{% endblock %}
+
+{% block content %}
+
+<h1>Vector Studio</h1>
+<p class="page-subtitle">Vector operations, dot product, and cross product.</p>
+
+<div class="tabs">
+    <button class="tab-button {% if not success and not error %}active{% endif %}" data-tab="learn-panel">Learn</button>
+    <button class="tab-button {% if success or error %}active{% endif %}" data-tab="solution-panel">Solution</button>
+    {% if plot_vector_a %}
+    <button class="tab-button" data-tab="visual-panel">Visualization</button>
+    {% endif %}
+</div>
+
+<!-- LEARN -->
+<div id="learn-panel" class="tab-panel {% if not success and not error %}active{% endif %}">
+    <div class="learn-grid">
+        <div class="concept-card">
+            <span class="concept-badge">Core Concept</span>
+            <h3>What is a Vector?</h3>
+            <p>
+                A vector represents a quantity with both magnitude (length) and direction.
+                Vectors power physics (forces, velocities), 3D graphics (positions, directions), and AI embeddings.
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="concept-badge">Formulas</span>
+            <h3>Vector Formulas</h3>
+            <div class="formula-box">
+                A + B = (a1+b1, a2+b2, ...)<br>
+                A &middot; B = a1b1 + a2b2 + ... (dot product, scalar)<br>
+                A &times; B = (a2b3&minus;a3b2, a3b1&minus;a1b3, a1b2&minus;a2b1) (3D cross product)<br>
+                |A| = &radic;(a1&sup2; + a2&sup2; + ...) (magnitude)
+            </div>
+        </div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="example-box">
+        <p><strong>Vector Magnitude:</strong> Let A = (3, 4).</p>
+        <p>|A| = &radic;(3&sup2; + 4&sup2;) = &radic;(9 + 16) = &radic;25 = <strong>5</strong>.</p>
+    </div>
+
+    <div class="takeaway-box">
+        <strong>Key Insight:</strong> The dot product produces a <em>scalar number</em> (measuring alignment), while the cross product produces a <em>perpendicular vector</em> (3D only).
+    </div>
+</div>
+
+<!-- SOLUTION -->
+<div id="solution-panel" class="tab-panel {% if success or error %}active{% endif %}">
+    <form method="POST" action="{{ url_for('vector.vector_home') }}">
+        <div class="form-group">
+            <label for="operation">Operation</label>
+            <select name="operation" id="operation">
+                <option value="add" {% if operation == "add" %}selected{% endif %}>Addition (A + B)</option>
+                <option value="subtract" {% if operation == "subtract" %}selected{% endif %}>Subtraction (A &minus; B)</option>
+                <option value="scalar" {% if operation == "scalar" %}selected{% endif %}>Scalar Multiplication (k &times; A)</option>
+                <option value="dot" {% if operation == "dot" %}selected{% endif %}>Dot Product (A &middot; B)</option>
+                <option value="cross" {% if operation == "cross" %}selected{% endif %}>Cross Product (A &times; B, 3D only)</option>
+                <option value="magnitude" {% if operation == "magnitude" %}selected{% endif %}>Magnitude (|A|)</option>
+                <option value="normalize" {% if operation == "normalize" %}selected{% endif %}>Normalize (unit vector)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="vector_a">Vector A</label>
+            <input type="text" name="vector_a" id="vector_a" value="{{ vector_a_text }}" placeholder="e.g. 3, 4">
+            <p class="hint">Separate components with commas or spaces.</p>
+        </div>
+
+        <div id="vector-b-group" class="form-group">
+            <label for="vector_b">Vector B</label>
+            <input type="text" name="vector_b" id="vector_b" value="{{ vector_b_text }}" placeholder="e.g. 1, 2">
+        </div>
+
+        <div id="scalar-group" class="form-group">
+            <label for="scalar">Scalar (k)</label>
+            <input type="text" name="scalar" id="scalar" value="{{ scalar_value }}" placeholder="e.g. 2">
+        </div>
+
+        <button type="submit" class="btn-primary">Solve</button>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="solution-output-section">
+        <h2 class="solution-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Solution &amp; Results
+        </h2>
+
+        <div class="result-card">
+            <h3>Final Result</h3>
+            {% if result_type == "vector" %}
+            <p class="result-value">Result: <strong>({{ result | join(", ") }})</strong></p>
+            {% elif result_type == "number" %}
+            <p class="result-value">Result: <strong>{{ "%.2f"|format(result) }}</strong></p>
+            {% endif %}
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        {% if steps %}
+            {% for step in steps %}
+            <div class="step-card">
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.explanation }}</p>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if plot_vector_a %}
+<!-- VISUALIZATION -->
+<div id="visual-panel" class="tab-panel">
+    <p>Vector A is shown in orange{% if plot_vector_b %}, Vector B in yellow{% endif %}{% if plot_result %}, and the result in green{% endif %}.</p>
+    <canvas id="vector-canvas" width="420" height="420"
+            data-a="{{ plot_vector_a | tojson }}"
+            data-b="{{ plot_vector_b | tojson if plot_vector_b else 'null' }}"
+            data-result="{{ plot_result | tojson if plot_result else 'null' }}"></canvas>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+

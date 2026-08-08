@@ -1,0 +1,137 @@
+{% extends "layout.html" %}
+
+{% block title %}Transformation Studio - Calcura{% endblock %}
+
+{% block content %}
+
+<h1>Transformation Studio</h1>
+<p class="page-subtitle">Linear transformations and change of basis.</p>
+
+<div class="tabs">
+    <button class="tab-button {% if not success and not error %}active{% endif %}" data-tab="learn-panel">Learn</button>
+    <button class="tab-button {% if success or error %}active{% endif %}" data-tab="solution-panel">Solution</button>
+    {% if plot_matrix and plot_vector %}
+    <button class="tab-button" data-tab="visual-panel">Visualization</button>
+    {% endif %}
+</div>
+
+<!-- LEARN -->
+<div id="learn-panel" class="tab-panel {% if not success and not error %}active{% endif %}">
+    <div class="learn-grid">
+        <div class="concept-card">
+            <span class="concept-badge">Core Concept</span>
+            <h3>Linear Transformations</h3>
+            <p>
+                A linear transformation maps input vectors to output vectors via matrix multiplication T(v) = Av.
+                It can stretch, rotate, reflect, or shear space while keeping grid lines parallel and evenly spaced.
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="concept-badge">Formulas</span>
+            <h3>Key Formulas</h3>
+            <div class="formula-box">
+                T(v) = A &times; v (apply matrix transform)<br>
+                [v]<sub>B</sub> = P<sup>&minus;1</sup> v (change of basis via matrix P)
+            </div>
+        </div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="example-box">
+        <p>
+            Applying A =
+            <table class="matrix-table inline-table"><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>2</td></tr></table>
+            to vector v = (1, 1) gives T(v) = <strong>(2, 2)</strong> &mdash; a uniform scaling by factor 2.
+        </p>
+    </div>
+
+    <div class="takeaway-box">
+        <strong>Geometrical Property:</strong> Under linear transformations, the origin (0,0) never moves, and straight lines remain straight lines.
+    </div>
+</div>
+
+<!-- SOLUTION -->
+<div id="solution-panel" class="tab-panel {% if success or error %}active{% endif %}">
+    <form method="POST" action="{{ url_for('transformation.transformation_home') }}">
+        <div class="form-group">
+            <label for="operation">Operation</label>
+            <select name="operation" id="operation">
+                <option value="apply" {% if operation == "apply" %}selected{% endif %}>Apply Transformation (T(v) = Av)</option>
+                <option value="basis" {% if operation == "basis" %}selected{% endif %}>Change of Basis</option>
+            </select>
+        </div>
+
+        <div id="matrix-a-group" class="form-group">
+            <label for="matrix_a">Transformation Matrix A</label>
+            <textarea name="matrix_a" id="matrix_a" rows="3" placeholder="2, 0&#10;0, 2">{{ matrix_a_text }}</textarea>
+        </div>
+
+        <div id="basis-group" class="form-group">
+            <label for="basis">Basis Vectors (one per line)</label>
+            <textarea name="basis" id="basis" rows="3" placeholder="1, 1&#10;-1, 1">{{ basis_text }}</textarea>
+            <p class="hint">Each line is one basis vector.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="vector_a">Vector v</label>
+            <input type="text" name="vector_a" id="vector_a" value="{{ vector_a_text }}" placeholder="e.g. 1, 1">
+        </div>
+
+        <button type="submit" class="btn-primary">Solve</button>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="solution-output-section">
+        <h2 class="solution-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Solution &amp; Results
+        </h2>
+
+        <div class="result-card">
+            <h3>Final Result</h3>
+            <p class="result-value">Result: <strong>({{ result | map("round", 2) | join(", ") }})</strong></p>
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        {% if steps %}
+            {% for step in steps %}
+            <div class="step-card">
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.explanation }}</p>
+                {% if step.matrix %}
+                <table class="matrix-table">
+                    {% for row in step.matrix %}
+                    <tr>
+                        {% for val in row %}
+                        <td>{{ "%.2f"|format(val) }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if plot_matrix and plot_vector %}
+<!-- VISUALIZATION -->
+<div id="visual-panel" class="tab-panel">
+    <p>The orange arrow is the original vector v; the green arrow is T(v) after transformation.</p>
+    <canvas id="transform-canvas" width="420" height="420"
+            data-vector="{{ plot_vector | tojson }}"
+            data-result="{{ plot_result | tojson if plot_result else 'null' }}"></canvas>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+

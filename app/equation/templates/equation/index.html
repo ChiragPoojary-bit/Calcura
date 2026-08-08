@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+
+{% block title %}Equation Studio - Calcura{% endblock %}
+
+{% block content %}
+
+<h1>Equation Studio</h1>
+<p class="page-subtitle">Solve systems of linear equations with full working shown.</p>
+
+<div class="tabs">
+    <button class="tab-button {% if not success and not error %}active{% endif %}" data-tab="learn-panel">Learn</button>
+    <button class="tab-button {% if success or error %}active{% endif %}" data-tab="solution-panel">Solution</button>
+    {% if plot_equations %}
+    <button class="tab-button" data-tab="visual-panel">Visualization</button>
+    {% endif %}
+</div>
+
+<!-- LEARN -->
+<div id="learn-panel" class="tab-panel {% if not success and not error %}active{% endif %}">
+    <div class="learn-grid">
+        <div class="concept-card">
+            <span class="concept-badge">Core Concept</span>
+            <h3>Systems of Linear Equations</h3>
+            <p>
+                A system of linear equations is a collection of equations sharing common variables.
+                Solving finds variable values satisfying all equations simultaneously.
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="concept-badge">Methods</span>
+            <h3>Elimination Methods</h3>
+            <div class="formula-box">
+                Gaussian Elimination: reduce [A|b] to Row Echelon Form (REF) &amp; back-substitute.<br>
+                Gauss-Jordan Elimination: reduce [A|b] all the way to Reduced Row Echelon Form (RREF).
+            </div>
+        </div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="example-box">
+        <p><strong>System:</strong> 2x + y = 5, x &minus; y = 1</p>
+        <p>Augmented matrix: [2, 1, 5; 1, -1, 1]. Row operations yield: <strong>x = 2, y = 1</strong>.</p>
+    </div>
+
+    <div class="takeaway-box">
+        <strong>Types of Solutions:</strong> A system can have <em>exactly 1 unique solution</em> (intersecting lines/hyperplanes), <em>no solution</em> (parallel lines), or <em>infinitely many solutions</em> (overlapping lines).
+    </div>
+</div>
+
+<!-- SOLUTION -->
+<div id="solution-panel" class="tab-panel {% if success or error %}active{% endif %}">
+    <form method="POST" action="{{ url_for('equation.equation_home') }}">
+        <div class="form-group">
+            <label for="operation">Method</label>
+            <select name="operation" id="operation">
+                <option value="gaussian" {% if operation == "gaussian" %}selected{% endif %}>Gaussian Elimination</option>
+                <option value="gauss_jordan" {% if operation == "gauss_jordan" %}selected{% endif %}>Gauss-Jordan Elimination</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="system">Augmented Matrix [A | b]</label>
+            <textarea name="system" id="system" rows="4" placeholder="2, 1, -1, 8&#10;-3, -1, 2, -11&#10;-2, 1, 2, -3">{{ system_text }}</textarea>
+            <p class="hint">One equation per line: coefficients followed by the right-hand-side value, separated by commas or spaces.</p>
+        </div>
+
+        <button type="submit" class="btn-primary">Solve</button>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="solution-output-section">
+        <h2 class="solution-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Solution &amp; Results
+        </h2>
+
+        <div class="result-card">
+            <h3>Final Result</h3>
+            {% if status == "unique" %}
+            <table class="matrix-table result-table">
+                {% for val in solution %}
+                <tr><td>x{{ loop.index }} = <strong>{{ val }}</strong></td></tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p class="result-value"><strong>{{ status_message }}</strong></p>
+            {% endif %}
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        {% if steps %}
+            {% for step in steps %}
+            <div class="step-card">
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.explanation }}</p>
+                {% if step.matrix %}
+                <table class="matrix-table">
+                    {% for row in step.matrix %}
+                    <tr>
+                        {% for val in row %}
+                        <td>{{ val }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if plot_equations %}
+<!-- VISUALIZATION -->
+<div id="visual-panel" class="tab-panel">
+    <p>Each line represents one equation. Where the lines cross is the solution point.</p>
+    <canvas id="equation-canvas" width="420" height="420"
+            data-equations="{{ plot_equations | tojson }}"
+            data-solution="{{ plot_solution | tojson if plot_solution else 'null' }}"></canvas>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+

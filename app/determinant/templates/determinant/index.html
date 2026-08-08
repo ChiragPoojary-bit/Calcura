@@ -1,0 +1,124 @@
+{% extends "layout.html" %}
+
+{% block title %}Determinant Studio - Calcura{% endblock %}
+
+{% block content %}
+
+<h1>Determinant Studio</h1>
+<p class="page-subtitle">Determinants and Cramer's Rule, with cofactor expansion shown.</p>
+
+<div class="tabs">
+    <button class="tab-button {% if not success and not error %}active{% endif %}" data-tab="learn-panel">Learn</button>
+    <button class="tab-button {% if success or error %}active{% endif %}" data-tab="solution-panel">Solution</button>
+</div>
+
+<!-- LEARN -->
+<div id="learn-panel" class="tab-panel {% if not success and not error %}active{% endif %}">
+    <div class="learn-grid">
+        <div class="concept-card">
+            <span class="concept-badge">Core Concept</span>
+            <h3>What is a Determinant?</h3>
+            <p>
+                The determinant is a scalar value computed from a square matrix.
+                It determines whether a matrix is invertible (det &ne; 0) and measures area/volume scaling factors.
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="concept-badge">Formulas</span>
+            <h3>Key Formulas</h3>
+            <div class="formula-box">
+                2&times;2: det(A) = ad &minus; bc<br>
+                n&times;n: cofactor expansion along row/column<br>
+                Cramer's Rule: x<sub>i</sub> = det(A<sub>i</sub>) / det(A)
+            </div>
+        </div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="example-box">
+        <p>
+            A =
+            <table class="matrix-table inline-table"><tr><td>3</td><td>8</td></tr><tr><td>4</td><td>6</td></tr></table>
+            &rarr; det(A) = (3 &times; 6) &minus; (8 &times; 4) = 18 &minus; 32 = <strong>&minus;14</strong>
+        </p>
+    </div>
+
+    <div class="takeaway-box">
+        <strong>Invertibility Test:</strong> If det(A) = 0, the matrix is <em>singular</em> (non-invertible) and compresses space into a lower dimension.
+    </div>
+</div>
+
+<!-- SOLUTION -->
+<div id="solution-panel" class="tab-panel {% if success or error %}active{% endif %}">
+    <form method="POST" action="{{ url_for('determinant.determinant_home') }}">
+        <div class="form-group">
+            <label for="operation">Operation</label>
+            <select name="operation" id="operation">
+                <option value="determinant" {% if operation == "determinant" %}selected{% endif %}>Determinant</option>
+                <option value="cramer" {% if operation == "cramer" %}selected{% endif %}>Cramer's Rule (solve Ax = b)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="matrix_a">Matrix A (must be square)</label>
+            <textarea name="matrix_a" id="matrix_a" rows="4" placeholder="1, 2, 3&#10;0, 1, 4&#10;5, 6, 0">{{ matrix_a_text }}</textarea>
+            <p class="hint">One row per line, values separated by commas or spaces.</p>
+        </div>
+
+        <div id="vector-b-group" class="form-group">
+            <label for="vector_b">Vector b (right-hand side)</label>
+            <input type="text" name="vector_b" id="vector_b" value="{{ vector_b_text }}" placeholder="e.g. 6, -4, 27">
+        </div>
+
+        <button type="submit" class="btn-primary">Solve</button>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="solution-output-section">
+        <h2 class="solution-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Solution &amp; Results
+        </h2>
+
+        <div class="result-card">
+            <h3>Final Result</h3>
+            {% if result_type == "number" %}
+            <p class="result-value">det(A) = <strong>{{ "%.2f"|format(result) }}</strong></p>
+            {% elif result_type == "vector" %}
+            <p class="result-value">Result: <strong>({{ result | map("round", 2) | join(", ") }})</strong></p>
+            {% endif %}
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        {% if steps %}
+            {% for step in steps %}
+            <div class="step-card">
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.explanation }}</p>
+                {% if step.matrix %}
+                <table class="matrix-table">
+                    {% for row in step.matrix %}
+                    <tr>
+                        {% for val in row %}
+                        <td>{{ "%.2f"|format(val) }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+
+

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Calcura{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-left">
+                <button id="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle Sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <a href="{{ url_for('main.home') }}" class="navbar-brand">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 6px; margin-top: -3px; color: var(--primary-color);">
+                        <path d="M9 19c-4 0-5-3-5-7s1-7 5-7c2 0 4 1 5 3"/>
+                        <path d="M13 14l1.5 -2.5l2 7l4 -12"/>
+                    </svg>
+                    Calcura
+                </a>
+            </div>
+            <div class="navbar-right">
+                <button id="darkModeToggle" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.9rem; border-radius: 20px; display: flex; align-items: center; gap: 5px;">
+                    🌓 Theme
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-heading">Navigation</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="{{ url_for('main.home') }}" class="sidebar-link {% if request.endpoint == 'main.home' %}active{% endif %}">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                            Home
+                        </a>
+                    </li>
+                    {% set is_studio_active = request.endpoint in ['matrix.matrix_home', 'equation.equation_home', 'vector.vector_home', 'transformation.transformation_home', 'determinant.determinant_home', 'eigen.eigen_home'] %}
+                    <li class="sidebar-dropdown-item">
+                        <button id="studiosDropdownToggle" class="sidebar-link sidebar-dropdown-toggle {% if is_studio_active %}active-parent{% endif %}" type="button">
+                            <span class="link-label">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+                                Math Studios
+                            </span>
+                            <svg class="chevron-icon {% if is_studio_active %}open{% endif %}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <ul id="studiosSubmenu" class="sidebar-submenu {% if is_studio_active %}open{% endif %}">
+                            <li>
+                                <a href="{{ url_for('matrix.matrix_home') }}" class="sidebar-link sub-link {% if request.endpoint == 'matrix.matrix_home' %}active{% endif %}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+                                    Matrix Studio
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('equation.equation_home') }}" class="sidebar-link sub-link {% if request.endpoint == 'equation.equation_home' %}active{% endif %}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19l4-14"/><path d="M12 5l-4 14"/><path d="M20 5l-4 14"/><path d="M4 12h16"/></svg>
+                                    Equation Studio
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('vector.vector_home') }}" class="sidebar-link sub-link {% if request.endpoint == 'vector.vector_home' %}active{% endif %}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="12 5 19 5 19 12"/></svg>
+                                    Vector Studio
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('transformation.transformation_home') }}" class="sidebar-link sub-link {% if request.endpoint == 'transformation.transformation_home' %}active{% endif %}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                    Transformation Studio
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('determinant.determinant_home') }}" class="sidebar-link sub-link {% if request.endpoint == 'determinant.determinant_home' %}active{% endif %}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16"/><path d="M17 4v16"/><text x="10" y="15" font-size="10" font-weight="bold" fill="currentColor">det</text></svg>
+                                    Determinant Studio
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('eigen.eigen_home') }}" class="sidebar-link sub-link {% if request.endpoint == 'eigen.eigen_home' %}active{% endif %}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M8 12h8"/></svg>
+                                    Eigen Studio
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.about') }}" class="sidebar-link {% if request.endpoint == 'main.about' %}active{% endif %}">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            About Us
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <main class="content-wrapper">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Calcura &mdash; Built with Flask, NumPy &amp; SymPy</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bg-animation.js') }}"></script>
+</body>
+</html>
+
+
+

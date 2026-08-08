@@ -1,0 +1,189 @@
+{% extends "layout.html" %}
+
+{% block title %}Matrix Studio - Calcura{% endblock %}
+
+{% block content %}
+
+<h1>Matrix Studio</h1>
+<p class="page-subtitle">Matrix operations and properties, explained step by step.</p>
+
+<div class="tabs">
+    <button class="tab-button {% if not success and not error %}active{% endif %}" data-tab="learn-panel">Learn</button>
+    <button class="tab-button {% if success or error %}active{% endif %}" data-tab="solution-panel">Solution</button>
+</div>
+
+<!-- LEARN -->
+<div id="learn-panel" class="tab-panel {% if not success and not error %}active{% endif %}">
+    <div class="learn-grid">
+        <div class="concept-card">
+            <span class="concept-badge">Core Concept</span>
+            <h3>What is a Matrix?</h3>
+            <p>
+                A matrix is a rectangular grid of numbers arranged in rows and columns.
+                Matrices represent datasets, linear systems, computer graphics transforms, and space maps.
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="concept-badge">Formulas</span>
+            <h3>Key Formulas</h3>
+            <div class="formula-box">
+                (A + B)<sub>ij</sub> = A<sub>ij</sub> + B<sub>ij</sub><br>
+                (A &minus; B)<sub>ij</sub> = A<sub>ij</sub> &minus; B<sub>ij</sub><br>
+                (AB)<sub>ij</sub> = &sum;<sub>k</sub> A<sub>ik</sub> B<sub>kj</sub><br>
+                (kA)<sub>ij</sub> = k &times; A<sub>ij</sub><br>
+                (A<sup>T</sup>)<sub>ij</sub> = A<sub>ji</sub>
+            </div>
+        </div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="example-box">
+        <p>
+            Let A =
+        <table class="matrix-table inline-table">
+            <tr>
+                <td>1</td>
+                <td>2</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>4</td>
+            </tr>
+        </table>
+        and B =
+        <table class="matrix-table inline-table">
+            <tr>
+                <td>5</td>
+                <td>6</td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>8</td>
+            </tr>
+        </table>
+        </p>
+        <p>
+            <strong>Addition (A + B):</strong>
+        <table class="matrix-table inline-table">
+            <tr>
+                <td>6</td>
+                <td>8</td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>12</td>
+            </tr>
+        </table>
+        &mdash; each position is added independently.
+        </p>
+    </div>
+
+    <div class="takeaway-box">
+        <strong>Important Rule:</strong> Matrix multiplication is <em>not commutative</em> (AB &ne; BA in general).
+        Always check dimensions before multiplying!
+    </div>
+</div>
+
+<!-- SOLUTION (Combined Solve, Result, and Steps) -->
+<div id="solution-panel" class="tab-panel {% if success or error %}active{% endif %}">
+    <form method="POST" action="{{ url_for('matrix.matrix_home') }}">
+        <div class="form-group">
+            <label for="operation">Operation</label>
+            <select name="operation" id="operation">
+                <option value="add" {% if operation=="add" %}selected{% endif %}>Addition (A + B)</option>
+                <option value="subtract" {% if operation=="subtract" %}selected{% endif %}>Subtraction (A &minus; B)
+                </option>
+                <option value="multiply" {% if operation=="multiply" %}selected{% endif %}>Multiplication (A &times; B)
+                </option>
+                <option value="scalar" {% if operation=="scalar" %}selected{% endif %}>Scalar Multiplication (k &times;
+                    A)</option>
+                <option value="transpose" {% if operation=="transpose" %}selected{% endif %}>Transpose (A&#7488;)
+                </option>
+                <option value="trace" {% if operation=="trace" %}selected{% endif %}>Trace</option>
+                <option value="rank" {% if operation=="rank" %}selected{% endif %}>Rank</option>
+                <option value="symmetric" {% if operation=="symmetric" %}selected{% endif %}>Check Symmetric</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="matrix_a">Matrix A</label>
+            <textarea name="matrix_a" id="matrix_a" rows="4"
+                placeholder="1, 2, 3&#10;4, 5, 6">{{ matrix_a_text }}</textarea>
+            <p class="hint">One row per line. Separate values with commas or spaces.</p>
+        </div>
+
+        <div id="matrix-b-group" class="form-group">
+            <label for="matrix_b">Matrix B</label>
+            <textarea name="matrix_b" id="matrix_b" rows="4" placeholder="1, 0&#10;0, 1">{{ matrix_b_text }}</textarea>
+        </div>
+
+        <div id="scalar-group" class="form-group">
+            <label for="scalar">Scalar (k)</label>
+            <input type="text" name="scalar" id="scalar" value="{{ scalar_value }}" placeholder="e.g. 2">
+        </div>
+
+        <button type="submit" class="btn-primary">Solve</button>
+    </form>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="solution-output-section">
+        <h2 class="solution-header">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            Solution &amp; Results
+        </h2>
+
+        <div class="result-card">
+            <h3>Final Result</h3>
+            {% if result_type == "matrix" %}
+            <table class="matrix-table result-table">
+                {% for row in result %}
+                <tr>
+                    {% for val in row %}
+                    <td>{{ "%.2f"|format(val) }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </table>
+            {% elif result_type == "boolean" %}
+            <p class="result-value">
+                {% if result %}This matrix <strong>IS</strong> symmetric.{% else %}This matrix is <strong>NOT</strong>
+                symmetric.{% endif %}
+            </p>
+            {% elif result_type == "number" %}
+            <p class="result-value">Result: <strong>{{ "%.2f"|format(result) }}</strong></p>
+            {% endif %}
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        {% if steps %}
+        {% for step in steps %}
+        <div class="step-card">
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.explanation }}</p>
+            {% if step.matrix %}
+            <table class="matrix-table">
+                {% for row in step.matrix %}
+                <tr>
+                    {% for val in row %}
+                    <td>{{ "%.2f"|format(val) }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

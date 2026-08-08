@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}Home - Calcura{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Calcura</h1>
+    <p>
+        Learn and solve linear algebra step-by-step &mdash; matrices, equations,
+        vectors, transformations, determinants, and eigenvalues, all explained
+        like a teacher would, not just a calculator.
+    </p>
+    <a href="{{ url_for('main.calculation') }}" class="btn-primary" id="get-started-btn">Get Started</a>
+</section>
+
+<section class="home-shapes">
+    <div class="interactive-shape shape-circle">
+        <p>Welcome to Calcura!<br><br>Master Linear Algebra with ease through interactive, step-by-step calculations.</p>
+    </div>
+    <div class="interactive-shape shape-square">
+        <p>Hands-on Learning<br><br>Visualize math concepts and see the work behind every solution.</p>
+    </div>
+    <div class="interactive-shape shape-leaf">
+        <p>Step-by-Step<br><br>Don't just get the answer, learn the process.</p>
+    </div>
+    <div class="interactive-shape shape-pill">
+        <p>Complex Math,<br>Simplified<br><br>Intuitive tools for vectors and transformations.</p>
+    </div>
+    <div class="interactive-shape shape-arch">
+        <p>Explore &amp; Discover<br><br>Dive deep into determinants and eigenvalues.</p>
+    </div>
+</section>
+
+{% endblock %}
+
+

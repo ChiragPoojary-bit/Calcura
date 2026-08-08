@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}About Us - Calcura{% endblock %}
+
+{% block content %}
+
+<section class="hero" style="padding-bottom: 1rem;">
+    <h1>About Calcura</h1>
+    <p>
+        Calcura is an interactive learning platform designed to demystify linear algebra through step-by-step visualizations and hands-on calculations.
+    </p>
+</section>
+
+<section class="module-grid" style="grid-template-columns: 1fr; max-width: 800px; margin: 0 auto; gap: 2rem; margin-bottom: 4rem;">
+    <div class="module-card" style="padding: 2rem;">
+        <h2>The Creators</h2>
+        <p style="font-size: 1.1rem; line-height: 1.6; margin-top: 1rem; color: var(--text-color);">
+            This website is proudly developed by:<br><br>
+            <strong>2 SYDS Aryan Deshmukh</strong><br>
+            <strong>27 SYDS Chirag Poojary</strong>
+        </p>
+    </div>
+
+    <div class="module-card" style="padding: 2rem;">
+        <h2>Our Tech Stack</h2>
+        <ul style="font-size: 1.1rem; line-height: 1.8; margin-top: 1rem; color: var(--text-color); padding-left: 1.5rem;">
+            <li><strong>Claude AI</strong>: Powers the intelligent backend features, providing accurate step-by-step logic and mathematical breakdowns.</li>
+            <li><strong>Python &amp; Flask</strong>: The robust server-side framework handling calculations (via NumPy and SymPy) and routing.</li>
+            <li><strong>GitHub</strong>: Hosts our source code, managing version control and continuous integration.</li>
+            <li><strong>Vercel</strong>: Ensures blazing-fast deployment and hosting for a seamless user experience.</li>
+            <li><strong>Vanilla JS &amp; CSS</strong>: Drives the interactive 3D frontend animations, canvas graphics, and responsive design without heavy bloat.</li>
+        </ul>
+    </div>
+</section>
+
+{% endblock %}
